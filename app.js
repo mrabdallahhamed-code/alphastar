@@ -88,20 +88,29 @@ async function landing(){
  const [o,p,a,t,c]=await Promise.all([sb.from('alphastar_opps').select('*').eq('status','published').order('published_at',{ascending:false}).limit(3),sb.from('alphastar_projects').select('*').eq('status','published').order('published_at',{ascending:false}).limit(3),sb.from('alphastar_accounts').select('*').eq('status','active').eq('kind','academy').limit(3),sb.from('alphastar_talents_public').select('*').eq('status','published').order('created_at',{ascending:false}).limit(3),sb.from('alphastar_accounts').select('*').eq('status','active').eq('kind','company').limit(4)]);
  const O=o.data||[],Pr=p.data||[],A=a.data||[],T=t.data||[],C=c.data||[];
  const SEC=[['opps','الرعايات والشراكات','hand','فرص رعاية المواهب والأكاديميات والبطولات'],['projects','المشاريع الرياضية','rocket','مشاريع ومنشآت تبحث عن تعاون'],['academies','الأكاديميات','school','أكاديميات معتمدة في كل الرياضات'],['talents','المواهب','user','لاعبون ولاعبات بإشراف أوليائهم'],['companies','الشركات والرعاة','building','جهات تبحث عن فرص رياضية']];
- app.innerHTML=`<section class="hero"><div class="wrap hgrid">
-  <div><span class="badge gd">منصة الفرص الرياضية في المملكة</span><h1 class="big" style="margin-top:14px">نستثمر في <span>مستقبل الرياضة</span></h1>
-   <p class="lead" style="margin-top:14px">ألفا ستار تجمع المواهب والأكاديميات والشركات وأصحاب المشاريع الرياضية في مكان واحد: تكتشف الفرصة، وتتعرف على تفاصيلها، وترسل طلب تواصل.</p>
-   <form class="hs" id="hs">${IC.search}<input id="hq" placeholder="ابحث عن رياضة، أكاديمية، فرصة رعاية..." aria-label="بحث"><button class="btn p">ابحث</button></form></div>
-  <div class="panel"><h3>ابدأ من هنا</h3>${SEC.map(([h,t,i,d])=>`<div class="mini" data-go="${h}"><span class="ico">${IC[i]}</span><span style="flex:1"><b>${t}</b><small>${d}</small></span></div>`).join('')}</div>
+ app.innerHTML=`<section class="hero" style="padding-bottom:40px"><div class="wrap hgrid">
+  <div><span class="badge gd">منصة الفرص الرياضية في المملكة</span>
+   <h1 class="big" style="margin-top:14px">نستثمر في <span>مستقبل الرياضة</span></h1>
+   <p class="lead" style="margin-top:16px;font-size:18px">كل موهبة تستحق فرصة، وكل فرصة تستحق أن تُرى.<br>ألفا ستار تجمع الأكاديميات والمواهب والرعاة وأصحاب المشاريع الرياضية في سوق واحد موثوق: تعرض ما لديك، وتكتشف ما تبحث عنه، وتبدأ التواصل بضغطة.</p>
+   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px">${S.role==='guest'?'<a class="btn g" href="#signup">انضم مجاناً</a>':'<a class="btn g" href="#home">لوحتي</a>'}<a class="btn o" href="#opps">اكتشف الفرص</a></div>
+   <form class="hs" id="hs">${IC.search}<input id="hq" placeholder="ابحث: سباحة، أكاديمية كرة سلة، رعاية بطولة..." aria-label="بحث"><button class="btn p">ابحث</button></form>
+   <div class="meta" style="margin-top:16px"><span class="badge v">${IC.check} كل محتوى يُراجع قبل نشره</span><span class="badge v">${IC.shield} حماية صارمة للقاصرين</span><span class="badge v">${IC.lock} تواصل بعد الموافقة فقط</span></div></div>
+  <div><img src="hero.svg" alt="رياضيون في حركة" style="width:100%;border-radius:36px;box-shadow:0 30px 60px -30px rgba(20,36,58,.55)"></div>
  </div></section>
+ <section class="band" style="padding-top:10px"><div class="wrap"><div class="sh"><div><h2>لكل من يصنع الرياضة مكان في ألفا ستار</h2><p>اختر دورك وابدأ.</p></div></div>
+  <div class="sgrid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+   <div class="box" style="margin:0"><span class="ico gd">${IC.school}</span><h3 style="margin:12px 0 6px">للأكاديميات</h3><p style="margin:0;color:var(--mut)">اعرض أكاديميتك أمام الرعاة والشركات، وانشر فرص الرعاية والتعاون، وابنِ شراكات تموّل توسعك.</p></div>
+   <div class="box" style="margin:0"><span class="ico gd">${IC.building}</span><h3 style="margin:12px 0 6px">للشركات والرعاة</h3><p style="margin:0;color:var(--mut)">ابحث عن المواهب والأكاديميات والبطولات التي تشبه علامتك، وتواصل معها مباشرة بعد موافقتها.</p></div>
+   <div class="box" style="margin:0"><span class="ico gd">${IC.user}</span><h3 style="margin:12px 0 6px">للمواهب وأولياء الأمور</h3><p style="margin:0;color:var(--mut)">ملف رياضي يعرض إنجازات اللاعب لمن يبحث عنه، مع تحكم كامل لولي الأمر في ما يظهر ومن يتواصل.</p></div>
+  </div></div></section>
  <section><div class="wrap sec4">${SEC.map(([h,t,i])=>`<button class="type" data-go="${h}"><span class="ico gd">${IC[i]}</span><b>${t}</b></button>`).join('')}</div></section>
  ${O.length?`<section class="band"><div class="wrap"><div class="sh"><div><h2>فرص رعاية وشراكة</h2><p>كل فرصة يراجعها فريق المنصة قبل نشرها.</p></div><a class="more" href="#opps">كل الفرص ←</a></div><div class="cards">${O.map(oppCard).join('')}</div></div></section>`:''}
  ${A.length||T.length?`<section class="band"><div class="wrap"><div class="sh"><div><h2>أكاديميات ومواهب</h2></div><a class="more" href="#academies">الأكاديميات ←</a></div><div class="cards">${A.map(acctCard).join('')}${T.map(talCard).join('')}</div></div></section>`:''}
  ${Pr.length?`<section class="band"><div class="wrap"><div class="sh"><div><h2>مشاريع رياضية</h2></div><a class="more" href="#projects">كل المشاريع ←</a></div><div class="cards">${Pr.map(projCard).join('')}</div></div></section>`:''}
  ${C.length?`<section class="band"><div class="wrap"><div class="sh"><div><h2>الشركات والشركاء</h2></div><a class="more" href="#companies">الدليل ←</a></div><div class="cards">${C.map(acctCard).join('')}</div></div></section>`:''}
  <section class="band"><div class="wrap"><div class="sh"><div><h2>كيف تعمل ألفا ستار؟</h2><p>أربع خطوات، والقرار دائماً بيدك.</p></div></div>
-  <div class="steps"><div class="step"><div class="num">١</div><b>أنشئ حسابك</b><p>اختر نوع حسابك، ويراجعه فريق المنصة ويعتمده.</p></div><div class="step"><div class="num">٢</div><b>اعرض أو اكتشف</b><p>أضف فرصتك أو ملفك، أو تصفّح ما يناسب اهتماماتك.</p></div><div class="step"><div class="num">٣</div><b>أرسل طلب تواصل</b><p>الطرف الآخر يقبل أو يعتذر، وطلبات القاصرين تذهب لولي الأمر.</p></div><div class="step"><div class="num">٤</div><b>تواصلوا مباشرة</b><p>بعد القبول تظهر بيانات التواصل، وأي اتفاق يتم بينكم خارج المنصة.</p></div></div></div></section>
- ${S.role==='guest'?`<section class="band"><div class="wrap"><div class="cta"><div><h2>انضم إلى ألفا ستار</h2><p>أكاديمية، أو شركة، أو موهبة، أو ولي أمر، أو صاحب مشروع: لكلٍّ لوحته الخاصة.</p></div><a class="btn g" href="#signup">إنشاء حساب</a></div></div></section>`:''}`;
+  <div class="steps"><div class="step"><div class="num">١</div><b>سجّل مجاناً</b><p>اختر دورك، ويعتمد فريقنا حسابك خلال وقت قصير.</p></div><div class="step"><div class="num">٢</div><b>اعرض أو اكتشف</b><p>أضف فرصتك أو ملفك، أو تصفّح ما يناسب اهتماماتك.</p></div><div class="step"><div class="num">٣</div><b>أرسل طلب تواصل</b><p>الطرف الآخر يقبل أو يعتذر، وطلبات القاصرين تذهب لولي الأمر.</p></div><div class="step"><div class="num">٤</div><b>تواصلوا مباشرة</b><p>بعد القبول تظهر بيانات التواصل، وأي اتفاق يتم بينكم خارج المنصة.</p></div></div></div></section>
+ ${S.role==='guest'?`<section class="band"><div class="wrap"><div class="cta"><div><h2>الفرصة القادمة قد تكون لك</h2><p>انضم اليوم مجاناً، وكن جزءاً من مستقبل الرياضة في المملكة.</p></div><a class="btn g" href="#signup">انضم مجاناً</a></div></div></section>`:''}`;
  fillImgs();
 }
 
