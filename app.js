@@ -90,8 +90,8 @@ async function landing(){
  const SEC=[['opps','الرعايات والشراكات','hand','فرص رعاية المواهب والأكاديميات والبطولات'],['projects','المشاريع الرياضية','rocket','مشاريع ومنشآت تبحث عن تعاون'],['academies','الأكاديميات','school','أكاديميات معتمدة في كل الرياضات'],['talents','المواهب','user','لاعبون ولاعبات بإشراف أوليائهم'],['companies','الشركات والرعاة','building','جهات تبحث عن فرص رياضية']];
  app.innerHTML=`<section class="hero" style="padding-bottom:40px"><div class="wrap hgrid">
   <div><span class="badge gd">منصة الفرص الرياضية في المملكة</span>
-   <h1 class="big" style="margin-top:14px">نستثمر في <span>مستقبل الرياضة</span></h1>
-   <p class="lead" style="margin-top:16px;font-size:18px">كل موهبة تستحق فرصة، وكل فرصة تستحق أن تُرى.<br>ألفا ستار تجمع الأكاديميات والمواهب والرعاة وأصحاب المشاريع الرياضية في سوق واحد موثوق: تعرض ما لديك، وتكتشف ما تبحث عنه، وتبدأ التواصل بضغطة.</p>
+   <h1 class="big" style="margin-top:14px">نستثمر في<br><span>مستقبل الرياضة</span></h1>
+   <p style="margin:16px 0 8px;font-size:20px;font-weight:600;color:var(--goldT)">كل موهبة تستحق فرصة، وكل فرصة تستحق أن تُرى.</p><p class="lead" style="font-size:17px">ألفا ستار تجمع الأكاديميات والمواهب والرعاة وأصحاب المشاريع الرياضية في سوق واحد موثوق: تعرض ما لديك، وتكتشف ما تبحث عنه، وتبدأ التواصل بضغطة.</p>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px">${S.role==='guest'?'<a class="btn g" href="#signup">انضم مجاناً</a>':'<a class="btn g" href="#home">لوحتي</a>'}<a class="btn o" href="#opps">اكتشف الفرص</a></div>
    <form class="hs" id="hs">${IC.search}<input id="hq" placeholder="ابحث: سباحة، أكاديمية كرة سلة، رعاية بطولة..." aria-label="بحث"><button class="btn p">ابحث</button></form>
    <div class="meta" style="margin-top:16px"><span class="badge v">${IC.check} كل محتوى يُراجع قبل نشره</span><span class="badge v">${IC.shield} حماية صارمة للقاصرين</span><span class="badge v">${IC.lock} تواصل بعد الموافقة فقط</span></div></div>
