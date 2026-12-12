@@ -95,7 +95,7 @@ async function landing(){
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px">${S.role==='guest'?'<a class="btn g" href="#signup">انضم مجاناً</a>':'<a class="btn g" href="#home">لوحتي</a>'}<a class="btn o" href="#opps">اكتشف الفرص</a></div>
    <form class="hs" id="hs">${IC.search}<input id="hq" placeholder="ابحث: سباحة، أكاديمية كرة سلة، رعاية بطولة..." aria-label="بحث"><button class="btn p">ابحث</button></form>
    <div class="meta" style="margin-top:16px"><span class="badge v">${IC.check} كل محتوى يُراجع قبل نشره</span><span class="badge v">${IC.shield} حماية صارمة للقاصرين</span><span class="badge v">${IC.lock} تواصل بعد الموافقة فقط</span></div></div>
-  <div><img src="hero.svg" alt="رياضيون في حركة" style="width:100%;border-radius:36px;box-shadow:0 30px 60px -30px rgba(20,36,58,.55)"></div>
+  <div><img src="hero.svg?v=2" alt="رياضيون في حركة" style="width:100%;border-radius:36px;box-shadow:0 30px 60px -30px rgba(20,36,58,.55)"></div>
  </div></section>
  <section class="band" style="padding-top:10px"><div class="wrap"><div class="sh"><div><h2>لكل من يصنع الرياضة مكان في ألفا ستار الرياضية</h2><p>اختر دورك وابدأ.</p></div></div>
   <div class="sgrid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
@@ -206,7 +206,7 @@ function authPage(mode){
   <div class="cap" id="cap"></div><button class="btn p" style="width:100%;margin-top:6px">إنشاء الحساب</button><div class="err" id="aE"></div></form>`;
  if(mode==='forgot')f=`<form id="aF"><h3 style="margin:0">استعادة كلمة المرور</h3><label class="l" for="ae">البريد الإلكتروني</label><input id="ae" type="email" required dir="ltr"><div class="cap" id="cap"></div><button class="btn n" style="width:100%;margin-top:6px">إرسال الرابط</button><div class="err" id="aE"></div></form>`;
  if(mode==='reset')f=`<form id="aF"><h3 style="margin:0">كلمة مرور جديدة</h3><label class="l" for="np">كلمة المرور الجديدة</label><input id="np" type="password" required minlength="8" dir="ltr"><button class="btn n" style="width:100%;margin-top:16px">حفظ</button><div class="err" id="aE"></div></form>`;
- app.innerHTML=`<div class="wrap"><div class="auth" style="max-width:${mode==='signup'?620:480}px"><div style="text-align:center;margin-bottom:18px"><img src="icon.svg" alt="" style="width:64px"></div><div class="box">${mode==='login'||mode==='signup'?tabs:''}${f}</div>${mode==='login'?'<p class="note">لديك حساب في منصات إتقان؟ ادخل بالبريد وكلمة المرور نفسيهما.</p>':''}</div></div>`;
+ app.innerHTML=`<div class="wrap"><div class="auth" style="max-width:${mode==='signup'?620:480}px"><div style="text-align:center;margin-bottom:18px"><img src="logo-full.png" alt="ألفا ستار الرياضية" style="width:200px"></div><div class="box">${mode==='login'||mode==='signup'?tabs:''}${f}</div>${mode==='login'?'<p class="note">لديك حساب في منصات إتقان؟ ادخل بالبريد وكلمة المرور نفسيهما.</p>':''}</div></div>`;
  if(mode!=='reset')capMount('cap');
  let kind='investor';
  document.querySelectorAll('[data-kind]').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;document.querySelectorAll('[data-kind]').forEach(x=>x.classList.toggle('on',x===b));$('#kd').textContent=KIND_D[kind];$('#snL').textContent=['company','academy','project_owner'].includes(kind)?'اسم الجهة':'الاسم الكامل'});
