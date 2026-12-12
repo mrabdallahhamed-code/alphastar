@@ -14,7 +14,7 @@ h1,h2,h3,h4{line-height:1.25;text-wrap:balance}
 .wm .b{color:var(--blue)}.wm .n{color:var(--navy)}.wm .d{color:var(--gold)}
 .plate{display:inline-block;background:#fff;border-radius:12px;padding:4px 12px 6px;box-shadow:0 6px 18px -8px rgba(11,31,63,.35);border:1px solid #e2e7f0}
 .hero .plate{border-radius:28px;padding:10px 34px 22px}
-.mark{width:40px;height:40px;flex:none}
+.mark{width:44px;height:44px;flex:none;background:#fff;border-radius:11px;padding:3px}
 .logo{display:flex;align-items:center;gap:10px}
 .logo .wm{font-size:27px;line-height:1}.logo small{display:block;margin-top:4px;font-size:10px;letter-spacing:.2em;direction:ltr;text-align:right;color:var(--hm)}
 header{position:sticky;top:0;z-index:30;background:#0E2148;color:#fff}
