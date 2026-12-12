@@ -41,7 +41,7 @@ const COLLABS=['تعاون تشغيلي','تعاون تجاري','توسع','ش�
 const CST={pending:['بانتظار المراجعة','gd'],published:['منشور','v'],rejected:['مرفوض','bad'],paused:['موقوف',''],closed:['مغلق','']};
 const AST={pending:['بانتظار الاعتماد','gd'],active:['معتمد','v'],rejected:['مرفوض','bad'],suspended:['موقوف','bad']};
 const IST={'جديد':'bl','مقبول':'v','غير مناسب':'bad'};
-const ERR={FORBIDDEN_TERMS:'النص يحتوي عبارات استثمار ممنوعة مثل «عائد مضمون» أو «استثمر الآن» أو «بيع حصص». ألفا ستار منصة ربط فقط.',NOT_ALLOWED:'نوع حسابك لا يسمح بهذه الإضافة، أو حسابك لم يُعتمد بعد',MINOR_NEEDS_GUARDIAN:'ملفات القاصرين ينشئها ولي الأمر فقط',CONSENT_REQUIRED:'يلزم موافقة ولي الأمر',ONE_PROFILE:'لديك ملف موهبة بالفعل',STATUS_NOT_ALLOWED:'لا يمكن تغيير الحالة بهذه الطريقة',ACCOUNT_NOT_ACTIVE:'حسابك لم يُعتمد بعد',TARGET_NOT_AVAILABLE:'العنصر غير متاح',OWN_ITEM:'لا يمكنك مراسلة نفسك','duplicate key':'أرسلت طلباً على هذا من قبل','Invalid login credentials':'البريد أو كلمة المرور غير صحيحة','Email not confirmed':'لم تؤكد بريدك بعد','User already registered':'هذا البريد مسجل من قبل','captcha':'أكمل التحقق ثم أعد المحاولة'};
+const ERR={FORBIDDEN_TERMS:'النص يحتوي عبارات استثمار ممنوعة مثل «عائد مضمون» أو «استثمر الآن» أو «بيع حصص». ألفا ستار الرياضية منصة ربط فقط.',NOT_ALLOWED:'نوع حسابك لا يسمح بهذه الإضافة، أو حسابك لم يُعتمد بعد',MINOR_NEEDS_GUARDIAN:'ملفات القاصرين ينشئها ولي الأمر فقط',CONSENT_REQUIRED:'يلزم موافقة ولي الأمر',ONE_PROFILE:'لديك ملف موهبة بالفعل',STATUS_NOT_ALLOWED:'لا يمكن تغيير الحالة بهذه الطريقة',ACCOUNT_NOT_ACTIVE:'حسابك لم يُعتمد بعد',TARGET_NOT_AVAILABLE:'العنصر غير متاح',OWN_ITEM:'لا يمكنك مراسلة نفسك','duplicate key':'أرسلت طلباً على هذا من قبل','Invalid login credentials':'البريد أو كلمة المرور غير صحيحة','Email not confirmed':'لم تؤكد بريدك بعد','User already registered':'هذا البريد مسجل من قبل','captcha':'أكمل التحقق ثم أعد المحاولة'};
 const msgOf=e=>{const m=(e&&(e.message||e.error_description))||String(e);for(const k in ERR)if(m.includes(k))return ERR[k];return 'حدث خطأ: '+m};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s);
@@ -73,7 +73,7 @@ async function loadMe(){
   S.acct=a.data;S.staff=!!s.data;(f.data||[]).forEach(x=>S.fav.add(x.target_type+':'+x.target_id));S.unread=n.count||0}
  S.role=!S.user?'guest':S.staff?'admin':!S.acct?'new':S.acct.status!=='active'?'pending':S.acct.kind;
 }
-const myName=()=>S.staff?'إدارة ألفا ستار':(S.acct&&S.acct.name)||(S.user&&S.user.email.split('@')[0])||'';
+const myName=()=>S.staff?'إدارة ألفا ستار الرياضية':(S.acct&&S.acct.name)||(S.user&&S.user.email.split('@')[0])||'';
 const can=t=>S.acct&&S.acct.status==='active'&&CAN[t].includes(S.acct.kind);
 
 /* بطاقات */
@@ -91,13 +91,13 @@ async function landing(){
  app.innerHTML=`<section class="hero" style="padding-bottom:40px"><div class="wrap hgrid">
   <div><span class="badge gd">منصة الفرص الرياضية في المملكة</span>
    <h1 class="big" style="margin-top:14px">نستثمر في<br><span>مستقبل الرياضة</span></h1>
-   <p style="margin:16px 0 8px;font-size:20px;font-weight:600;color:var(--goldT)">كل موهبة تستحق فرصة، وكل فرصة تستحق أن تُرى.</p><p class="lead" style="font-size:17px">ألفا ستار تجمع الأكاديميات والمواهب والرعاة وأصحاب المشاريع الرياضية في سوق واحد موثوق: تعرض ما لديك، وتكتشف ما تبحث عنه، وتبدأ التواصل بضغطة.</p>
+   <p style="margin:16px 0 8px;font-size:20px;font-weight:600;color:var(--goldT)">كل موهبة تستحق فرصة، وكل فرصة تستحق أن تُرى.</p><p class="lead" style="font-size:17px">ألفا ستار الرياضية تجمع الأكاديميات والمواهب والرعاة وأصحاب المشاريع الرياضية في سوق واحد موثوق: تعرض ما لديك، وتكتشف ما تبحث عنه، وتبدأ التواصل بضغطة.</p>
    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px">${S.role==='guest'?'<a class="btn g" href="#signup">انضم مجاناً</a>':'<a class="btn g" href="#home">لوحتي</a>'}<a class="btn o" href="#opps">اكتشف الفرص</a></div>
    <form class="hs" id="hs">${IC.search}<input id="hq" placeholder="ابحث: سباحة، أكاديمية كرة سلة، رعاية بطولة..." aria-label="بحث"><button class="btn p">ابحث</button></form>
    <div class="meta" style="margin-top:16px"><span class="badge v">${IC.check} كل محتوى يُراجع قبل نشره</span><span class="badge v">${IC.shield} حماية صارمة للقاصرين</span><span class="badge v">${IC.lock} تواصل بعد الموافقة فقط</span></div></div>
   <div><img src="hero.svg" alt="رياضيون في حركة" style="width:100%;border-radius:36px;box-shadow:0 30px 60px -30px rgba(20,36,58,.55)"></div>
  </div></section>
- <section class="band" style="padding-top:10px"><div class="wrap"><div class="sh"><div><h2>لكل من يصنع الرياضة مكان في ألفا ستار</h2><p>اختر دورك وابدأ.</p></div></div>
+ <section class="band" style="padding-top:10px"><div class="wrap"><div class="sh"><div><h2>لكل من يصنع الرياضة مكان في ألفا ستار الرياضية</h2><p>اختر دورك وابدأ.</p></div></div>
   <div class="sgrid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
    <div class="box" style="margin:0"><span class="ico gd">${IC.school}</span><h3 style="margin:12px 0 6px">للأكاديميات</h3><p style="margin:0;color:var(--mut)">اعرض أكاديميتك أمام الرعاة والشركات، وانشر فرص الرعاية والتعاون، وابنِ شراكات تموّل توسعك.</p></div>
    <div class="box" style="margin:0"><span class="ico gd">${IC.building}</span><h3 style="margin:12px 0 6px">للشركات والرعاة</h3><p style="margin:0;color:var(--mut)">ابحث عن المواهب والأكاديميات والبطولات التي تشبه علامتك، وتواصل معها مباشرة بعد موافقتها.</p></div>
@@ -108,7 +108,7 @@ async function landing(){
  ${A.length||T.length?`<section class="band"><div class="wrap"><div class="sh"><div><h2>أكاديميات ومواهب</h2></div><a class="more" href="#academies">الأكاديميات ←</a></div><div class="cards">${A.map(acctCard).join('')}${T.map(talCard).join('')}</div></div></section>`:''}
  ${Pr.length?`<section class="band"><div class="wrap"><div class="sh"><div><h2>مشاريع رياضية</h2></div><a class="more" href="#projects">كل المشاريع ←</a></div><div class="cards">${Pr.map(projCard).join('')}</div></div></section>`:''}
  ${C.length?`<section class="band"><div class="wrap"><div class="sh"><div><h2>الشركات والشركاء</h2></div><a class="more" href="#companies">الدليل ←</a></div><div class="cards">${C.map(acctCard).join('')}</div></div></section>`:''}
- <section class="band"><div class="wrap"><div class="sh"><div><h2>كيف تعمل ألفا ستار؟</h2><p>أربع خطوات، والقرار دائماً بيدك.</p></div></div>
+ <section class="band"><div class="wrap"><div class="sh"><div><h2>كيف تعمل ألفا ستار الرياضية؟</h2><p>أربع خطوات، والقرار دائماً بيدك.</p></div></div>
   <div class="steps"><div class="step"><div class="num">١</div><b>سجّل مجاناً</b><p>اختر دورك، ويعتمد فريقنا حسابك خلال وقت قصير.</p></div><div class="step"><div class="num">٢</div><b>اعرض أو اكتشف</b><p>أضف فرصتك أو ملفك، أو تصفّح ما يناسب اهتماماتك.</p></div><div class="step"><div class="num">٣</div><b>أرسل طلب تواصل</b><p>الطرف الآخر يقبل أو يعتذر، وطلبات القاصرين تذهب لولي الأمر.</p></div><div class="step"><div class="num">٤</div><b>تواصلوا مباشرة</b><p>بعد القبول تظهر بيانات التواصل، وأي اتفاق يتم بينكم خارج المنصة.</p></div></div></div></section>
  ${S.role==='guest'?`<section class="band"><div class="wrap"><div class="cta"><div><h2>الفرصة القادمة قد تكون لك</h2><p>انضم اليوم مجاناً، وكن جزءاً من مستقبل الرياضة في المملكة.</p></div><a class="btn g" href="#signup">انضم مجاناً</a></div></div></section>`:''}`;
  fillImgs();
@@ -154,7 +154,7 @@ async function contactBox(type,id,owner,title){
 const reportBtn=(t,id)=>S.user&&!S.staff?`<button class="btn o s" style="width:100%;margin-top:10px" data-rep="${t}|${id}">${IC.flag} الإبلاغ</button>`:'';
 function detailShell(back,badges,title,sub,main,side){
  app.innerHTML=`<div class="wrap" style="padding-top:26px"><a href="#${back}" class="back">→ رجوع</a><div class="meta" style="margin:0">${badges}</div><h1 style="margin:10px 0 8px;font-size:clamp(24px,3.2vw,36px)">${title}</h1><p style="margin:0;color:var(--onbm)">${sub}</p>
- <div class="dgrid"><div>${main}</div><aside class="side"><div class="box">${side}</div><p class="note">ألفا ستار منصة معلومات وربط. لا تستلم أموالاً، ولا تعرض حصصاً، ولا تضمن أي عائد. تحقق من التفاصيل واستعن بالمختصين قبل أي اتفاق.</p></aside></div></div>`;fillImgs();
+ <div class="dgrid"><div>${main}</div><aside class="side"><div class="box">${side}</div><p class="note">ألفا ستار الرياضية منصة معلومات وربط. لا تستلم أموالاً، ولا تعرض حصصاً، ولا تضمن أي عائد. تحقق من التفاصيل واستعن بالمختصين قبل أي اتفاق.</p></aside></div></div>`;fillImgs();
 }
 const facts=a=>`<div class="box"><div class="facts">${a.filter(x=>x[1]).map(([l,v])=>`<div class="fact"><small>${l}</small><b>${esc(v)}</b></div>`).join('')}</div></div>`;
 const owned=async(id)=>{const {data}=await sb.from('alphastar_accounts').select('id,name,kind').eq('id',id).maybeSingle();return data};
@@ -202,7 +202,7 @@ function authPage(mode){
   <label class="l" for="se">البريد الإلكتروني</label><input id="se" type="email" required dir="ltr">
   <label class="l" for="sp">كلمة المرور</label><input id="sp" type="password" required minlength="8" dir="ltr"><div class="hint">8 أحرف على الأقل</div>
   <div class="note" style="margin-top:12px" id="minNote">الموهبة التي عمرها أقل من 18 سنة لا تسجّل بنفسها: يسجّل ولي أمرها بحساب «ولي أمر» وينشئ ملفها.</div>
-  <label class="check"><input type="checkbox" required> أوافق على <a href="#terms" target="_blank" style="color:var(--blue)">الشروط</a> و<a href="#privacy" target="_blank" style="color:var(--blue)">سياسة الخصوصية</a>، وأقرّ بأن عمري 18 سنة أو أكثر، وأن ألفا ستار منصة ربط لا تستلم أموالاً ولا تعرض حصصاً.</label>
+  <label class="check"><input type="checkbox" required> أوافق على <a href="#terms" target="_blank" style="color:var(--blue)">الشروط</a> و<a href="#privacy" target="_blank" style="color:var(--blue)">سياسة الخصوصية</a>، وأقرّ بأن عمري 18 سنة أو أكثر، وأن ألفا ستار الرياضية منصة ربط لا تستلم أموالاً ولا تعرض حصصاً.</label>
   <div class="cap" id="cap"></div><button class="btn p" style="width:100%;margin-top:6px">إنشاء الحساب</button><div class="err" id="aE"></div></form>`;
  if(mode==='forgot')f=`<form id="aF"><h3 style="margin:0">استعادة كلمة المرور</h3><label class="l" for="ae">البريد الإلكتروني</label><input id="ae" type="email" required dir="ltr"><div class="cap" id="cap"></div><button class="btn n" style="width:100%;margin-top:6px">إرسال الرابط</button><div class="err" id="aE"></div></form>`;
  if(mode==='reset')f=`<form id="aF"><h3 style="margin:0">كلمة مرور جديدة</h3><label class="l" for="np">كلمة المرور الجديدة</label><input id="np" type="password" required minlength="8" dir="ltr"><button class="btn n" style="width:100%;margin-top:16px">حفظ</button><div class="err" id="aE"></div></form>`;
@@ -223,7 +223,7 @@ function authPage(mode){
   }catch(err){E(msgOf(err))}finally{busy(b,0)}};
 }
 function registerAcct(){
- app.innerHTML=`<div class="wrap"><div class="auth" style="max-width:620px"><div class="box"><h2 style="margin:0 0 6px">أهلاً بك في ألفا ستار</h2><p style="color:var(--mut);margin:0">حسابك من منصات إتقان. اختر نوع حسابك هنا.</p>
+ app.innerHTML=`<div class="wrap"><div class="auth" style="max-width:620px"><div class="box"><h2 style="margin:0 0 6px">أهلاً بك في ألفا ستار الرياضية</h2><p style="color:var(--mut);margin:0">حسابك من منصات إتقان. اختر نوع حسابك هنا.</p>
  <form id="rF"><label class="l">نوع الحساب</label><div class="opts">${Object.keys(KIND).map((k,i)=>`<button type="button" class="opt ${i===0?'on':''}" data-kind="${k}"><span class="ico">${IC[KIND_I[k]]}</span><b>${KIND[k]}</b></button>`).join('')}</div>
  <label class="l" for="rn">الاسم أو اسم الجهة</label><input id="rn" required minlength="2" maxlength="150"><div class="g2"><div><label class="l" for="rc">المنطقة</label><select id="rc">${opts(TX.region,'الرياض')}</select></div><div><label class="l" for="rp">الجوال</label><input id="rp" required dir="ltr"></div></div>
  <label class="check"><input type="checkbox" required> أوافق على <a href="#terms" target="_blank" style="color:var(--blue)">الشروط</a> و<a href="#privacy" target="_blank" style="color:var(--blue)">سياسة الخصوصية</a>، وعمري 18 سنة أو أكثر.</label>
@@ -257,12 +257,12 @@ async function profile(){
    const r1=await sb.from('alphastar_accounts').update(row).eq('id',S.user.id);if(r1.error)throw r1.error;
    const r2=await sb.from('alphastar_contacts').update({person:$('#cp').value.trim()||null,phone:$('#ch').value.trim()||null,email:$('#cm').value.trim()||null}).eq('account_id',S.user.id);if(r2.error)throw r2.error;
    await loadMe();toast('حُفظ الملف');route()}catch(err){toast(msgOf(err))}finally{busy(b,0)}};
- $('#delAcct').onclick=()=>modal(`<h3>حذف الحساب</h3><p>سيُحذف ملفك وكل ما أضفته (الفرص والمشاريع وملفات المواهب والطلبات) نهائياً، ولا يمكن التراجع.</p><div class="wnav"><button class="btn o" data-close>إلغاء</button><button class="btn badb" id="delGo">احذف نهائياً</button></div>`)||setTimeout(()=>{$('#delGo').onclick=async()=>{const {error}=await sb.from('alphastar_accounts').delete().eq('id',S.user.id);if(error)return toast(msgOf(error));await sb.auth.signOut();await loadMe();closeModal();toast('حُذف حسابك في ألفا ستار');location.hash='home';route()}},50);
+ $('#delAcct').onclick=()=>modal(`<h3>حذف الحساب</h3><p>سيُحذف ملفك وكل ما أضفته (الفرص والمشاريع وملفات المواهب والطلبات) نهائياً، ولا يمكن التراجع.</p><div class="wnav"><button class="btn o" data-close>إلغاء</button><button class="btn badb" id="delGo">احذف نهائياً</button></div>`)||setTimeout(()=>{$('#delGo').onclick=async()=>{const {error}=await sb.from('alphastar_accounts').delete().eq('id',S.user.id);if(error)return toast(msgOf(error));await sb.auth.signOut();await loadMe();closeModal();toast('حُذف حسابك في ألفا ستار الرياضية');location.hash='home';route()}},50);
 }
 function pendingHome(){
  const a=S.acct;
  app.innerHTML=`<div class="wrap"><div class="gate box"><span class="ico ${a.status==='pending'?'gd':''}" style="margin:0 auto 12px">${a.status==='pending'?IC.clock:IC.lock}</span>
- <h2 style="margin:0 0 6px">${a.status==='pending'?'حسابك بانتظار اعتماد فريق ألفا ستار':a.status==='rejected'?'لم يُعتمد حسابك':'حسابك موقوف'}</h2>
+ <h2 style="margin:0 0 6px">${a.status==='pending'?'حسابك بانتظار اعتماد فريق ألفا ستار الرياضية':a.status==='rejected'?'لم يُعتمد حسابك':'حسابك موقوف'}</h2>
  <p style="color:var(--mut)">${a.status==='pending'?'أكمل ملفك ليسرع الاعتماد. يصلك إشعار فور اعتماده، وتستطيع حتى ذلك الحين تصفح المنصة.':esc(a.admin_note||'تواصل معنا على info@itqanbs.sa')}</p>
  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn p" href="#profile">إكمال ملفي</a><a class="btn o" href="#opps">تصفح الفرص</a></div></div></div>`;
 }
@@ -381,7 +381,7 @@ async function home(){
 
 /* ===== الإدارة ===== */
 let CNT=0;
-const alay=(k,h)=>{app.innerHTML=`<div class="wrap alay"><aside class="aside"><div class="ttl">إدارة ألفا ستار</div>${[['home','نظرة عامة','grid',0],['review','المراجعة','clock',CNT],['users','الحسابات','users',0],['reports','البلاغات','flag',0],['audit','سجل الأنشطة','list',0],['taxonomy','التصنيفات','tag',0],['opps','عرض المنصة','search',0]].map(([h,l,i,n])=>`<a href="#${h}" class="${k===h?'on':''}">${IC[i]}${l}${n?`<span class="cnt">${n}</span>`:''}</a>`).join('')}</aside><div>${h}</div></div>`};
+const alay=(k,h)=>{app.innerHTML=`<div class="wrap alay"><aside class="aside"><div class="ttl">إدارة ألفا ستار الرياضية</div>${[['home','نظرة عامة','grid',0],['review','المراجعة','clock',CNT],['users','الحسابات','users',0],['reports','البلاغات','flag',0],['audit','سجل الأنشطة','list',0],['taxonomy','التصنيفات','tag',0],['opps','عرض المنصة','search',0]].map(([h,l,i,n])=>`<a href="#${h}" class="${k===h?'on':''}">${IC[i]}${l}${n?`<span class="cnt">${n}</span>`:''}</a>`).join('')}</aside><div>${h}</div></div>`};
 async function pendings(){const [a,o,p,t]=await Promise.all([sb.from('alphastar_accounts').select('*').eq('status','pending').order('created_at'),sb.from('alphastar_opps').select('*').eq('status','pending').order('created_at'),sb.from('alphastar_projects').select('*').eq('status','pending').order('created_at'),sb.from('alphastar_talents_public').select('*').eq('status','pending').order('created_at')]);const R={a:a.data||[],o:o.data||[],p:p.data||[],t:t.data||[]};CNT=R.a.length+R.o.length+R.p.length+R.t.length;return R}
 async function adminHome(){
  await pendings();
@@ -425,8 +425,8 @@ async function taxonomy(){
 
 /* ===== قانوني ===== */
 const LEGAL={
- terms:['الشروط والأحكام',`<p>هذه مسودة أولية تُراجع نظامياً قبل الإطلاق العام. تُدار منصة ألفا ستار مؤقتاً من إتقان لخدمات الأعمال.</p>
- <h2>طبيعة المنصة</h2><p>ألفا ستار منصة معلومات واكتشاف وربط بين المهتمين بالقطاع الرياضي. لا تستلم المنصة أي أموال، ولا تنشئ محافظ أو حسابات استثمارية، ولا تعرض أو تبيع حصصاً أو أسهماً، ولا ترتب اكتتابات، ولا تدير أموال الغير، ولا تبرم صفقات نيابة عن أحد، ولا تقدم توصيات استثمارية، ولا تشغّل أكاديميات أو تقدم خدمات رياضية.</p>
+ terms:['الشروط والأحكام',`<p>هذه مسودة أولية تُراجع نظامياً قبل الإطلاق العام. تُدار منصة ألفا ستار الرياضية مؤقتاً من إتقان لخدمات الأعمال.</p>
+ <h2>طبيعة المنصة</h2><p>ألفا ستار الرياضية منصة معلومات واكتشاف وربط بين المهتمين بالقطاع الرياضي. لا تستلم المنصة أي أموال، ولا تنشئ محافظ أو حسابات استثمارية، ولا تعرض أو تبيع حصصاً أو أسهماً، ولا ترتب اكتتابات، ولا تدير أموال الغير، ولا تبرم صفقات نيابة عن أحد، ولا تقدم توصيات استثمارية، ولا تشغّل أكاديميات أو تقدم خدمات رياضية.</p>
  <h2>المحتوى</h2><p>كل محتوى يُراجع قبل نشره، وللمنصة رفض أو إيقاف أي محتوى أو حساب مخالف. يُمنع نشر عبارات العوائد المضمونة أو دعوات الاستثمار أو بيع الحصص، أو أي معلومات غير صحيحة.</p>
  <h2>المسؤولية</h2><p>المعلومات يقدمها أصحابها، والمنصة لا تضمن صحتها أو نتائج أي تعاون. أي اتفاق بين الأطراف يتم خارج المنصة وعلى مسؤوليتهم، ويُنصح بالاستعانة بالمختصين.</p>
  <h2>الحسابات</h2><p>التسجيل لمن عمره 18 سنة فأكثر. ملفات القاصرين ينشئها ولي الأمر فقط وفق <a href="#minors">سياسة حماية القاصرين</a>.</p>`],
