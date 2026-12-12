@@ -198,3 +198,23 @@ body{padding-bottom:70px}.toast{bottom:86px}}
 
 /* محاذاة طبيعية بلا تمطيط */
 body,p,li,dd,.lead,.card p,.item p{text-align:start!important;text-justify:none!important}
+/* ===== الهوية الجديدة: مسارات ومزايا ===== */
+.paths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.path{background:#fff;border-radius:var(--r);padding:24px;border:1px solid var(--line);text-decoration:none;color:inherit;display:flex;flex-direction:column;gap:8px;transition:border-color .2s}
+.path:hover{border-color:var(--gold)}
+.path b{font-size:19px;color:var(--navy)}.path p{margin:0;color:var(--mut);flex:1}
+.go{color:var(--goldT);font-weight:700;font-size:14.5px}
+.steps.s5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.num{color:#fff}
+.why{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+.why div{border-top:3px solid var(--gold);padding-top:14px}
+.why b{display:block;margin:10px 0 4px;color:var(--navy);font-size:16.5px}.why p{margin:0;color:var(--mut);font-size:14.5px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:10px 18px;margin-top:12px}.kv b{color:var(--mut);font-weight:600}
+details.faq{border-bottom:1px solid var(--line);padding:14px 0}details.faq summary{cursor:pointer;font-weight:700;color:var(--navy)}details.faq p{margin:8px 0 0;color:var(--mut)}
+.fsoc{display:flex;gap:8px;margin-top:12px}
+p,li{text-align:start}
+@media(max-width:900px){.paths{grid-template-columns:1fr}.steps.s5,.why{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.steps.s5,.why{grid-template-columns:1fr}}
+.fgrid.f4{grid-template-columns:1.4fr 1fr 1fr 1fr}
+@media(max-width:900px){.fgrid.f4{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.fgrid.f4{grid-template-columns:1fr}}
