@@ -63,12 +63,12 @@ const DB={
  ],
  alphastar_reports:[{id:1,target_type:'opp',target_id:'4',reason:'الإعلان يحتاج توضيح مدة العقد.',status:'open',created_at:d(1)}],
  alphastar_fan_clubs:[
-  {id:1,club:'نادي البكيرية',sport:'كرة القدم',city:'البكيرية',about:'رابطة جماهير منظمة لتشجيع الفريق في مباريات الموسم، بالتنسيق مع إدارة النادي.',status:'معتمدة',created_at:d(30)},
-  {id:2,club:'نادي الرياض',sport:'كرة القدم',city:'الرياض',status:'قيد الاتفاق',created_at:d(4)}
+  {id:1,club:'نادي النجم الأخضر',sport:'كرة القدم',city:'القصيم',about:'رابطة جماهير منظمة لتشجيع الفريق في مباريات الموسم، بالتنسيق مع إدارة النادي.',status:'معتمدة',created_at:d(30)},
+  {id:2,club:'نادي الصقور',sport:'كرة القدم',city:'الرياض',status:'قيد الاتفاق',created_at:d(4)}
  ],
  alphastar_fan_members:[
   {id:1,club_id:1,user_id:'u-gd',name:'أبو سلطان',phone:'05xxxxxxxx',city:'القصيم',age_ok:true,status:'مقبول',created_at:d(10)},
-  {id:2,club_id:1,user_id:'x1',name:'عبدالله المحيميد',phone:'05xxxxxxxx',city:'البكيرية',age_ok:true,status:'جديد',created_at:d(1)},
+  {id:2,club_id:1,user_id:'x1',name:'عبدالله المحيميد',phone:'05xxxxxxxx',city:'عنيزة',age_ok:true,status:'جديد',created_at:d(1)},
   {id:3,club_id:1,user_id:'x2',name:'فهد السالم',phone:'05xxxxxxxx',city:'بريدة',age_ok:true,status:'مقبول',created_at:d(6)}
  ],
  alphastar_fan_requests:[
