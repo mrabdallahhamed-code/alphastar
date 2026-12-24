@@ -397,15 +397,72 @@ async function notes(){
  if(N.some(n=>!n.read)){await sb.from('alphastar_notifications').update({read:true}).eq('read',false);S.unread=0;chrome('notes')}
 }
 async function home(){
- const a=S.acct,k=a.kind;
- const [inc,snt,mineC]=await Promise.all([sb.from('alphastar_interests').select('id,status').eq('recipient',S.user.id),sb.from('alphastar_interests').select('id,status').eq('sender',S.user.id),Promise.all([sb.from('alphastar_opps').select('id',{count:'exact',head:true}).eq('owner',S.user.id),sb.from('alphastar_projects').select('id',{count:'exact',head:true}).eq('owner',S.user.id),sb.from('alphastar_talents').select('id',{count:'exact',head:true}).eq('owner',S.user.id)])]);
- const total=mineC.reduce((s,r)=>s+(r.count||0),0);
- let sug='';const sp=k==='investor'||k==='guardian'||k==='talent'?a.interests_sports:a.sports;
- if(['investor','company'].includes(k)){let q=sb.from('alphastar_opps').select('*').eq('status','published').neq('owner',S.user.id).order('published_at',{ascending:false}).limit(6);if(sp&&sp.length)q=q.in('sport',sp);const {data}=await q;if((data||[]).length)sug=`<div class="sh" style="margin-top:28px"><div><h2 style="font-size:22px">فرص تناسب اهتماماتك</h2>${sp&&sp.length?'':'<p>حدّد الرياضات التي تهمك من «ملفي» لتظهر لك فرص أدق.</p>'}</div><a class="more" href="#opps">الكل ←</a></div><div class="cards">${data.map(oppCard).join('')}</div>`}
- if(k==='company'){const {data}=await sb.from('alphastar_talents_public').select('*').eq('status','published').order('created_at',{ascending:false}).limit(3);if((data||[]).length)sug+=`<div class="sh" style="margin-top:28px"><h2 style="font-size:22px">مواهب جديدة</h2><a class="more" href="#talents">الكل ←</a></div><div class="cards">${data.map(talCard).join('')}</div>`}
- app.innerHTML=`<div class="wrap"><div class="welcome"><span class="av investor">${esc(myName()[0]||'')}</span><div><h1>أهلاً ${esc(myName())}</h1><p>${KIND[k]} · ${esc(a.city)}</p></div><div class="acts">${can('opp')||can('project')||can('talent')?`<a class="btn g" href="#mine">${IC.plus} إضافة محتوى</a>`:''}<a class="btn o" href="#opps">${IC.search} تصفح الفرص</a></div></div>
- <div class="stats">${stat('list','محتواي',total)}${stat('mail','طلبات واردة جديدة',(inc.data||[]).filter(x=>x.status==='جديد').length,1)}${stat('send','طلبات أرسلتها',(snt.data||[]).length)}${stat('check','طلبات مقبولة',[...(inc.data||[]),...(snt.data||[])].filter(x=>x.status==='مقبول').length,1)}</div>
- ${!a.about&&!(sp||[]).length?`<div class="note">أكمل <a href="#profile" style="color:var(--blue)">ملفك</a> (النبذة والرياضات) ليظهر لك محتوى أنسب${['company','academy','project_owner'].includes(k)?' ويتعرف عليك الآخرون':''}.</div>`:''}${sug}</div>`;
+ const a=S.acct,k=a.kind,me=S.user.id;
+ const sp=['investor','guardian','talent'].includes(k)?a.interests_sports:a.sports;
+ const pub=t=>sb.from(t).select('*').eq('status','published');
+ const [inc,snt,myO,myP,myT]=await Promise.all([
+  sb.from('alphastar_interests').select('*').eq('recipient',me).order('created_at',{ascending:false}),
+  sb.from('alphastar_interests').select('*').eq('sender',me).order('created_at',{ascending:false}),
+  sb.from('alphastar_opps').select('*').eq('owner',me).order('created_at',{ascending:false}),
+  sb.from('alphastar_projects').select('*').eq('owner',me).order('created_at',{ascending:false}),
+  sb.from('alphastar_talents_public').select('*').eq('owner',me).order('created_at',{ascending:false})]);
+ const I=inc.data||[],O=snt.data||[],MO=myO.data||[],MP=myP.data||[],MT=myT.data||[];
+ const newIn=I.filter(x=>x.status==='جديد'),acc=[...I,...O].filter(x=>x.status==='مقبول').length;
+ const ids=[...new Set(I.slice(0,5).map(i=>i.sender))];const names={};
+ if(ids.length){const {data}=await sb.from('alphastar_accounts').select('id,name,kind').in('id',ids);(data||[]).forEach(x=>names[x.id]=x)}
+ const sec=(t,more,body,sub)=>`<div class="sh" style="margin:30px 0 14px"><div><h2 style="font-size:21px;margin:0">${t}</h2>${sub?`<p style="margin:4px 0 0">${sub}</p>`:''}</div>${more?`<a class="more" href="${more}">الكل ←</a>`:''}</div>${body}`;
+ const cards=(arr,fn,emp)=>arr.length?`<div class="cards">${arr.map(fn).join('')}</div>`:`<div class="box">${emp}</div>`;
+ const incList=(emp)=>newIn.length?`<div class="list">${newIn.slice(0,4).map(i=>{const n=names[i.sender]||{};return `<div class="item"><span class="ico">${IC.mail}</span><div class="main"><h4>${esc(n.name||'مستخدم')} <span class="badge">${KIND[n.kind]||''}</span></h4><p style="margin:2px 0">«${esc(i.msg)}»</p><div class="meta"><span>على: <a href="${tLink(i)}" style="color:var(--blue)">${esc(i.target_title)}</a></span></div></div><div class="acts"><button class="btn okb s" data-ist="${i.id}|مقبول">${IC.check} قبول</button><button class="btn badb s" data-ist="${i.id}|غير مناسب">غير مناسب</button></div></div>`}).join('')}</div>`:empty(emp,'');
+ const mineRow=(type,x,title,sub)=>`<div class="item"><span class="ico">${IC[type==='opp'?'hand':type==='project'?'rocket':'user']}</span><div class="main"><h4><a href="#${type}-${x.id}" style="color:inherit">${esc(title)}</a></h4><div class="meta"><span class="badge ${CST[x.status][1]}">${CST[x.status][0]}</span><span>${esc(sub)}</span></div></div><a class="btn o s" href="#edit-${type}-${x.id}">تعديل</a></div>`;
+ const mineList=(rows,emp,add)=>`<div class="list">${rows.length?rows.join(''):empty(emp,add?`<a class="btn g s" href="${add}" style="margin-top:10px">${IC.plus} إضافة</a>`:'')}</div>`;
+ const sentList=()=>O.length?`<div class="list">${O.slice(0,4).map(i=>`<div class="item"><span class="ico gd">${IC.send}</span><div class="main"><h4><a href="${tLink(i)}" style="color:inherit">${esc(i.target_title)}</a></h4><div class="meta"><span class="badge ${IST[i.status]}">${esc(i.status)}</span><span>${fmt(i.created_at)}</span></div></div></div>`).join('')}</div>`:empty('لم ترسل طلبات بعد','');
+ const bySport=r=>!(sp&&sp.length)||sp.includes(r.sport);
+ const take=async(q,n,f)=>{const {data}=await q;return (data||[]).filter(f||(()=>true)).slice(0,n)};
+ let head,stats,body;
+ if(k==='guardian'){
+  const opps=await take(pub('alphastar_opps').eq('target','موهبة').order('published_at',{ascending:false}),3);
+  const {data:fm}=await sb.from('alphastar_fan_members').select('*,club:alphastar_fan_clubs(club)').eq('user_id',me);
+  head=['ملفات أبنائك الرياضية وطلبات الرعاة عليها في مكان واحد. أنت من يقرر من يتواصل معهم.',`<a class="btn g" href="#new-talent">${IC.plus} ملف ابن أو ابنة</a>`];
+  stats=stat('user','ملفات أبنائي',MT.length)+stat('mail','طلبات رعاة جديدة',newIn.length,1)+stat('check','تواصل مقبول',acc,1)+stat('users','عضوياتي في الروابط',(fm||[]).length);
+  body=sec('ملفات أبنائي','#mine',mineList(MT.map(t=>mineRow('talent',t,t.first_name,`${t.sport} · ${t.age_group}${t.is_minor?` · موافقة ولي الأمر: ${t.guardian_consent?'نعم':'لا'} · الصور: ${t.photo_consent?'تظهر للجهات المعتمدة':'مخفية'}`:''}`)),'لم تضف ملفات بعد','#new-talent'),'ملفات القاصرين تظهر بالاسم الأول فقط، والصور مخفية إلا بموافقتك.')
+   +sec('طلبات على ملفات أبنائي','#inbox',incList('لا توجد طلبات جديدة'),'بيانات تواصلك لا تظهر إلا بعد قبولك.')
+   +sec('رعايات متاحة للمواهب','#opps',cards(opps,oppCard,empty('لا توجد رعايات متاحة الآن','')))
+   +sec('الروابط الجماهيرية','#fans',`<div class="list">${(fm||[]).map(m=>`<div class="item"><span class="ico gd">${IC.users}</span><div class="main"><h4>رابطة ${esc(m.club&&m.club.club)}</h4><div class="meta"><span class="badge ${FST[m.status]}">${esc(m.status)}</span></div></div><a class="btn o s" href="#my-fans">طلباتي</a></div>`).join('')||empty('لست عضواً في رابطة بعد',`<a class="btn o s" href="#fans" style="margin-top:10px">تصفح الروابط</a>`)}</div>`);
+ }else if(k==='academy'){
+  const opps=await take(pub('alphastar_opps').neq('owner',me).order('published_at',{ascending:false}),3,o=>['أكاديمية','موهبة'].includes(o.target));
+  head=['اعرض أكاديميتك ومواهبها، وابحث عن راعٍ رسمي.',`<a class="btn g" href="#new-opp">${IC.plus} فرصة رعاية</a><a class="btn o" href="#new-talent">${IC.plus} موهبة</a>`];
+  stats=stat('user','مواهب الأكاديمية',MT.length)+stat('hand','فرص الرعاية',MO.length)+stat('mail','طلبات واردة جديدة',newIn.length,1)+stat('check','تواصل مقبول',acc,1);
+  body=`<div class="two" style="margin-top:6px"><div>${sec('طلبات الرعاة والشركات','#inbox',incList('لا توجد طلبات جديدة'))}${sec('فرص الرعاية الخاصة بالأكاديمية','#mine',mineList(MO.map(o=>mineRow('opp',o,o.title,o.kind)),'لم تنشر فرصة رعاية بعد','#new-opp'))}</div>
+   <div>${sec('مواهب الأكاديمية','#mine',mineList(MT.map(t=>mineRow('talent',t,t.first_name+(t.last_name?' '+t.last_name:''),`${t.sport} · ${t.position||''}`)),'لم تضف مواهب بعد','#new-talent'),'للبالغين فقط. ملفات القاصرين ينشئها ولي الأمر.')}${sec('طلباتك المرسلة','#sent',sentList())}</div></div>`
+   +sec('رعايات تبحث عن أكاديميات ومواهب','#opps',cards(opps,oppCard,empty('لا توجد فرص مناسبة الآن','')));
+ }else if(k==='company'){
+  const [tal,acs]=await Promise.all([take(pub('alphastar_talents_public').order('created_at',{ascending:false}),3,bySport),take(sb.from('alphastar_accounts').select('*').eq('status','active').eq('kind','academy').order('name'),3)]);
+  head=['انشر فرص رعايتك، واكتشف المواهب والأكاديميات التي تستحق دعمك.',`<a class="btn g" href="#new-opp">${IC.plus} فرصة رعاية</a><a class="btn o" href="#talents">${IC.search} المواهب</a>`];
+  stats=stat('hand','فرص رعايتي',MO.length)+stat('mail','متقدمون جدد',newIn.length,1)+stat('send','طلبات أرسلتها',O.length)+stat('check','تواصل مقبول',acc,1);
+  body=`<div class="two" style="margin-top:6px"><div>${sec('المتقدمون على فرصك','#inbox',incList('لا يوجد متقدمون جدد'))}</div><div>${sec('فرص رعايتي','#mine',mineList(MO.map(o=>mineRow('opp',o,o.title,`${o.kind} · ${o.region}`)),'لم تنشر فرصة رعاية بعد','#new-opp'))}</div></div>`
+   +sec('مواهب قد ترعاها','#talents',cards(tal,talCard,empty('لا توجد مواهب مطابقة','')),sp&&sp.length?'حسب الرياضات التي تهمك.':'')
+   +sec('أكاديميات رياضية','#academies',cards(acs,acctCard,empty('لا توجد أكاديميات بعد','')));
+ }else if(k==='project_owner'){
+  const cos=await take(sb.from('alphastar_accounts').select('*').eq('status','active').eq('kind','company').order('name'),3);
+  head=['عرّف بمشروعك أو منشأتك الرياضية، واستقبل طلبات المستثمرين والشركاء.',`<a class="btn g" href="#new-project">${IC.plus} مشروع</a><a class="btn o" href="#new-opp">${IC.plus} فرصة شراكة</a>`];
+  stats=stat('rocket','مشاريعي',MP.length)+stat('hand','فرص الشراكة',MO.length)+stat('mail','طلبات تعاون جديدة',newIn.length,1)+stat('check','تواصل مقبول',acc,1);
+  body=`<div class="two" style="margin-top:6px"><div>${sec('مشاريعي','#mine',mineList(MP.map(p=>mineRow('project',p,p.title,`${p.stage} · ${p.collab}`)),'لم تضف مشروعاً بعد','#new-project'))}${sec('فرص الشراكة','#mine',mineList(MO.map(o=>mineRow('opp',o,o.title,o.kind)),'لم تنشر فرصة شراكة بعد','#new-opp'))}</div><div>${sec('طلبات التعاون الواردة','#inbox',incList('لا توجد طلبات جديدة'))}</div></div>`
+   +sec('شركات ورعاة في المنصة','#companies',cards(cos,acctCard,empty('لا توجد شركات بعد','')));
+ }else if(k==='investor'){
+  const [prj,opps,fv]=await Promise.all([take(pub('alphastar_projects').order('published_at',{ascending:false}),3,bySport),take(pub('alphastar_opps').order('published_at',{ascending:false}),3,bySport),sb.from('alphastar_favs').select('id')]);
+  head=['تابع المشاريع والفرص الرياضية، وتواصل مع أصحابها مباشرة بعد قبولهم.',`<a class="btn g" href="#projects">${IC.search} المشاريع</a><a class="btn o" href="#opps">${IC.search} الفرص</a>`];
+  stats=stat('send','طلبات أرسلتها',O.length)+stat('clock','بانتظار الرد',O.filter(x=>x.status==='جديد').length,1)+stat('check','تواصل مقبول',acc,1)+stat('heart','المفضلة',(fv.data||[]).length);
+  body=sec('مشاريع تبحث عن شريك','#projects',cards(prj,projCard,empty('لا توجد مشاريع مطابقة','')),sp&&sp.length?'حسب الرياضات التي تهمك.':'')
+   +`<div class="two"><div>${sec('فرص رعاية وشراكة','#opps',`<div class="list">${opps.map(o=>`<div class="item"><span class="ico gd">${IC.hand}</span><div class="main"><h4><a href="#opp-${o.id}" style="color:inherit">${esc(o.title)}</a></h4><div class="meta"><span class="badge">${esc(o.kind)}</span><span>${esc(o.sport)} · ${esc(o.region)}</span></div></div></div>`).join('')||empty('لا توجد فرص','')}</div>`)}</div><div>${sec('طلباتي الأخيرة','#sent',sentList())}</div></div>`;
+ }else{
+  const opps=await take(pub('alphastar_opps').eq('target','موهبة').order('published_at',{ascending:false}),3);
+  head=['ملفك الرياضي يظهر للرعاة والأكاديميات المعتمدة.',MT.length?`<a class="btn o" href="#talent-${MT[0].id}">${IC.user} ملفي الرياضي</a>`:`<a class="btn g" href="#new-talent">${IC.plus} أنشئ ملفك</a>`];
+  stats=stat('mail','طلبات جديدة',newIn.length,1)+stat('check','تواصل مقبول',acc,1)+stat('send','طلبات أرسلتها',O.length)+stat('hand','رعايات للمواهب',opps.length);
+  body=`<div class="two" style="margin-top:6px"><div>${sec('طلبات على ملفك','#inbox',incList('لا توجد طلبات جديدة'))}</div><div>${sec('ملفي','#mine',mineList(MT.map(t=>mineRow('talent',t,t.first_name,t.sport)),'لم تنشئ ملفك بعد','#new-talent'))}</div></div>`+sec('رعايات متاحة للمواهب','#opps',cards(opps,oppCard,empty('لا توجد رعايات الآن','')));
+ }
+ app.innerHTML=`<div class="wrap dash"><div class="welcome"><span class="av investor">${esc(myName()[0]||'')}</span><div><h1>أهلاً ${esc(myName())}</h1><p>${KIND[k]} · ${esc(a.city)} — ${head[0]}</p></div><div class="acts">${head[1]}</div></div>
+ <div class="stats">${stats}</div>
+ ${!a.about&&!(sp||[]).length?`<div class="note" style="margin-top:16px">أكمل <a href="#profile" style="color:var(--blue)">ملفك</a> (النبذة والرياضات) ليظهر لك محتوى أنسب.</div>`:''}${body}</div>`;
  fillImgs();
 }
 
