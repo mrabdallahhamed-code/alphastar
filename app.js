@@ -37,6 +37,19 @@ const KIND={investor:'مستثمر فرد',company:'شركة أو راعٍ',acad
 const KIND_D={investor:'تتابع الفرص وترسل طلبات التواصل',company:'تعرض فرص رعاية وشراكة وتتواصل مع المواهب والأكاديميات',academy:'تعرض أكاديميتك وفرصها ومواهبها البالغة',talent:'تعرض ملفك الرياضي (للبالغين فقط)',guardian:'تنشئ ملفات أبنائك القاصرين وتتحكم في موافقاتها',project_owner:'تعرّف بمشروعك أو منشأتك الرياضية وتبحث عن تعاون'};
 const KIND_I={investor:'star',company:'building',academy:'school',talent:'user',guardian:'shield',project_owner:'rocket'};
 const CAN={opp:['company','academy','project_owner'],project:['project_owner','academy','company'],talent:['guardian','academy','talent']};
+const KINDP={investor:'المستثمرون',company:'الشركات والرعاة',academy:'الأكاديميات',talent:'المواهب البالغة',guardian:'أولياء أمور المواهب',project_owner:'أصحاب المشاريع'};
+const OWNK={};
+async function ownerKinds(ids){const need=[...new Set(ids)].filter(i=>i&&!(i in OWNK));if(need.length){const {data}=await sb.from('alphastar_accounts').select('id,kind').in('id',need);(data||[]).forEach(a=>OWNK[a.id]=a.kind);need.forEach(i=>{if(!(i in OWNK))OWNK[i]=null})}}
+const T_AUD={'موهبة':['guardian','talent','academy'],'أكاديمية':['academy'],'بطولة أو فعالية':['project_owner','academy'],'فريق أو نادٍ':['academy','project_owner'],'عام':['academy','project_owner','talent','guardian','investor']};
+const oppAud=o=>OWNK[o.owner]==='company'?(T_AUD[o.target]||Object.keys(KIND)):['company','investor'];
+const isKind=()=>S.acct&&S.acct.status==='active'&&!S.staff?S.acct.kind:null;
+async function oppsFor(list){const k=isKind();if(!k)return list;await ownerKinds(list.map(o=>o.owner));return list.filter(o=>o.owner===S.user.id||oppAud(o).includes(k))}
+async function contactBlock(type,id,owner){const k=isKind();if(!k)return '';
+ if(type==='opp'){const {data:o}=await sb.from('alphastar_opps').select('owner,target').eq('id',id).maybeSingle();if(!o)return '';await ownerKinds([o.owner]);const au=oppAud(o);return au.includes(k)?'':'هذه الفرصة موجّهة إلى: '+au.map(x=>KINDP[x]).join('، ')+'.'}
+ if(type==='talent')return ['company','academy'].includes(k)?'':'التواصل مع المواهب متاح للشركات الراعية والأكاديميات فقط، حمايةً للاعبين وخاصة القاصرين.';
+ if(type==='project')return ['guardian','talent'].includes(k)?'المشاريع الرياضية موجّهة للمستثمرين والشركات والأكاديميات وأصحاب المشاريع.':'';
+ if(type==='account'){await ownerKinds([owner]);const tk=OWNK[owner];if(k==='guardian'&&tk!=='academy')return 'يستطيع ولي الأمر التواصل مع الأكاديميات فقط. الرعاة يتواصلون معك عبر ملفات أبنائك.';if(k==='talent'&&!['academy','company'].includes(tk))return 'يمكنك التواصل مع الأكاديميات والشركات الراعية.';return ''}
+ return ''}
 const AGES_MINOR=['أقل من 10 سنوات','10 - 12 سنة','13 - 15 سنة','16 - 17 سنة'],AGES_ADULT=['18 - 21 سنة','22 - 25 سنة','26 سنة فأكثر'];
 const TARGETS=['موهبة','أكاديمية','بطولة أو فعالية','فريق أو نادٍ','عام'];
 const STAGES=['مشروع قائم','منشأة رياضية','قيد التطوير'];
@@ -157,7 +170,7 @@ async function listPage(k){
  const L=LISTS[k];
  app.innerHTML=`<section class="phead"><div class="wrap"><h1>${L.t}</h1><p>${L.d}</p><form class="hs" id="ls">${IC.search}<input id="lq" value="${esc(Q)}" placeholder="ابحث..." aria-label="بحث"></form></div></section>
  <div class="wrap"><div class="fbar">${L.f.map(([f,tx,all])=>`<select data-f="${f}"><option value="">${all}</option>${opts(TX[tx])}</select>`).join('')}${L.arr?`<select data-arr="1"><option value="">كل الرياضات</option>${opts(TX.sport)}</select>`:''}</div><div class="resbar"><span id="cnt">جارٍ التحميل…</span></div><div class="cards" id="res"></div></div>`;
- const {data,error}=await L.q();if(error)toast(msgOf(error));const all=data||[];
+ const {data,error}=await L.q();if(error)toast(msgOf(error));const all=k==='opps'?await oppsFor(data||[]):(data||[]);if(k==='opps'&&isKind()){const pp=document.querySelector('.phead p');if(pp)pp.textContent='تظهر لك الفرص الموجّهة لنوع حسابك ('+KIND[isKind()]+') فقط.';const h1=document.querySelector('.phead h1');const TT={guardian:'رعايات للمواهب',talent:'رعايات للمواهب',company:'جهات تبحث عن راعٍ',academy:'رعايات وفرص للأكاديميات',project_owner:'فرص الرعاية والشراكة',investor:'فرص تبحث عن مستثمر أو راعٍ'};if(h1&&TT[isKind()])h1.textContent=TT[isKind()]}
  const run=()=>{const q=$('#lq').value.trim();const F=[...document.querySelectorAll('[data-f]')].map(s=>[s.dataset.f,s.value]);const av=($('[data-arr]')||{}).value;
   const r=all.filter(o=>F.every(([f,v])=>!v||o[f]===v||(f==='region'&&o[f]==='كل المملكة'))&&(!av||(o[L.arr]||[]).includes(av))&&(!q||L.txt(o).includes(q)));
   $('#cnt').textContent=r.length+' نتيجة';$('#res').innerHTML=r.length?r.map(L.card).join(''):`<div style="grid-column:1/-1">${empty(all.length?'لا توجد نتائج مطابقة':'لا يوجد محتوى منشور بعد','')}</div>`;fillImgs()};
@@ -166,7 +179,7 @@ async function listPage(k){
 }
 async function searchAll(q){
  app.innerHTML=`<section class="phead"><div class="wrap"><h1>نتائج البحث: ${esc(q)}</h1></div></section><div class="wrap" id="sr"><div class="loading">جارٍ البحث…</div></div>`;
- let h='';for(const k of ['opps','projects','academies','talents','companies']){const L=LISTS[k];const {data}=await L.q();const r=(data||[]).filter(o=>L.txt(o).includes(q)||(o.sport||'')===q||(o.sports||[]).includes(q)||(o.city||o.region||'').includes(q));if(r.length)h+=`<div class="sh" style="margin-top:24px"><h2 style="font-size:22px">${L.t} (${r.length})</h2></div><div class="cards">${r.slice(0,6).map(L.card).join('')}</div>`}
+ let h='';for(const k of ['opps','projects','academies','talents','companies']){const L=LISTS[k];const {data}=await L.q();const r=(k==='opps'?await oppsFor(data||[]):(data||[])).filter(o=>L.txt(o).includes(q)||(o.sport||'')===q||(o.sports||[]).includes(q)||(o.city||o.region||'').includes(q));if(r.length)h+=`<div class="sh" style="margin-top:24px"><h2 style="font-size:22px">${L.t} (${r.length})</h2></div><div class="cards">${r.slice(0,6).map(L.card).join('')}</div>`}
  $('#sr').innerHTML=h||empty('لا توجد نتائج','جرّب كلمة أخرى.');fillImgs();
 }
 
@@ -177,6 +190,7 @@ async function contactBox(type,id,owner,title){
  if(S.user.id===owner)return `<h3>هذا محتواك</h3><a class="btn n" href="#mine" style="width:100%">إدارة محتواي</a>`;
  if(S.role!=='new'&&S.acct.status!=='active')return `<h3>حسابك بانتظار الاعتماد</h3><p style="color:var(--mut);font-size:14px;margin:0">تستطيع إرسال طلبات التواصل بعد اعتماد حسابك.</p>`;
  const {data:sent}=await sb.from('alphastar_interests').select('*').eq('sender',S.user.id).eq('target_type',type).eq('target_id',String(id)).maybeSingle();
+ if(!sent){const why=await contactBlock(type,id,owner);if(why)return `<h3>غير متاح لحسابك</h3><p style="color:var(--mut);font-size:14px;margin:0">${why}</p>`}
  if(sent){let c='';if(sent.status==='مقبول'){const {data:k}=await sb.from('alphastar_contacts').select('*').eq('account_id',owner).maybeSingle();if(k)c=`<dl class="kv">${k.person?`<dt>المسؤول</dt><dd>${esc(k.person)}</dd>`:''}${k.phone?`<dt>الجوال</dt><dd dir="ltr" style="text-align:right">${esc(k.phone)}</dd>`:''}${k.email?`<dt>البريد</dt><dd dir="ltr" style="text-align:right">${esc(k.email)}</dd>`:''}</dl>`}
   return `<h3>طلبك مُرسل</h3><div class="sentok">الحالة: <b>${esc(sent.status)}</b></div>${c}`}
  return `<h3>مهتم؟</h3><p style="color:var(--mut);font-size:14px;margin-top:0">أرسل طلب تواصل، والطرف الآخر يقرر قبوله. بعد القبول تظهر بيانات التواصل للطرفين.</p><button class="btn p" style="width:100%" data-int="${type}|${id}|${esc(title)}">${IC.mail} إرسال طلب تواصل</button>`;
@@ -420,7 +434,7 @@ async function home(){
  const take=async(q,n,f)=>{const {data}=await q;return (data||[]).filter(f||(()=>true)).slice(0,n)};
  let head,stats,body;
  if(k==='guardian'){
-  const opps=await take(pub('alphastar_opps').eq('target','موهبة').order('published_at',{ascending:false}),3);
+  const opps=(await oppsFor((await pub('alphastar_opps').order('published_at',{ascending:false})).data||[])).slice(0,3);
   const {data:fm}=await sb.from('alphastar_fan_members').select('*,club:alphastar_fan_clubs(club)').eq('user_id',me);
   head=['ملفات أبنائك الرياضية وطلبات الرعاة عليها في مكان واحد. أنت من يقرر من يتواصل معهم.',`<a class="btn g" href="#new-talent">${IC.plus} ملف ابن أو ابنة</a>`];
   stats=stat('user','ملفات أبنائي',MT.length)+stat('mail','طلبات رعاة جديدة',newIn.length,1)+stat('check','تواصل مقبول',acc,1)+stat('users','عضوياتي في الروابط',(fm||[]).length);
@@ -429,7 +443,7 @@ async function home(){
    +sec('رعايات متاحة للمواهب','#opps',cards(opps,oppCard,empty('لا توجد رعايات متاحة الآن','')))
    +sec('الروابط الجماهيرية','#fans',`<div class="list">${(fm||[]).map(m=>`<div class="item"><span class="ico gd">${IC.users}</span><div class="main"><h4>رابطة ${esc(m.club&&m.club.club)}</h4><div class="meta"><span class="badge ${FST[m.status]}">${esc(m.status)}</span></div></div><a class="btn o s" href="#my-fans">طلباتي</a></div>`).join('')||empty('لست عضواً في رابطة بعد',`<a class="btn o s" href="#fans" style="margin-top:10px">تصفح الروابط</a>`)}</div>`);
  }else if(k==='academy'){
-  const opps=await take(pub('alphastar_opps').neq('owner',me).order('published_at',{ascending:false}),3,o=>['أكاديمية','موهبة'].includes(o.target));
+  const opps=(await oppsFor((await pub('alphastar_opps').neq('owner',me).order('published_at',{ascending:false})).data||[])).slice(0,3);
   head=['اعرض أكاديميتك ومواهبها، وابحث عن راعٍ رسمي.',`<a class="btn g" href="#new-opp">${IC.plus} فرصة رعاية</a><a class="btn o" href="#new-talent">${IC.plus} موهبة</a>`];
   stats=stat('user','مواهب الأكاديمية',MT.length)+stat('hand','فرص الرعاية',MO.length)+stat('mail','طلبات واردة جديدة',newIn.length,1)+stat('check','تواصل مقبول',acc,1);
   body=`<div class="two" style="margin-top:6px"><div>${sec('طلبات الرعاة والشركات','#inbox',incList('لا توجد طلبات جديدة'))}${sec('فرص الرعاية الخاصة بالأكاديمية','#mine',mineList(MO.map(o=>mineRow('opp',o,o.title,o.kind)),'لم تنشر فرصة رعاية بعد','#new-opp'))}</div>
@@ -437,9 +451,11 @@ async function home(){
    +sec('رعايات تبحث عن أكاديميات ومواهب','#opps',cards(opps,oppCard,empty('لا توجد فرص مناسبة الآن','')));
  }else if(k==='company'){
   const [tal,acs]=await Promise.all([take(pub('alphastar_talents_public').order('created_at',{ascending:false}),3,bySport),take(sb.from('alphastar_accounts').select('*').eq('status','active').eq('kind','academy').order('name'),3)]);
+  const seek=(await oppsFor((await pub('alphastar_opps').neq('owner',me).order('published_at',{ascending:false})).data||[])).slice(0,3);
   head=['انشر فرص رعايتك، واكتشف المواهب والأكاديميات التي تستحق دعمك.',`<a class="btn g" href="#new-opp">${IC.plus} فرصة رعاية</a><a class="btn o" href="#talents">${IC.search} المواهب</a>`];
   stats=stat('hand','فرص رعايتي',MO.length)+stat('mail','متقدمون جدد',newIn.length,1)+stat('send','طلبات أرسلتها',O.length)+stat('check','تواصل مقبول',acc,1);
   body=`<div class="two" style="margin-top:6px"><div>${sec('المتقدمون على فرصك','#inbox',incList('لا يوجد متقدمون جدد'))}</div><div>${sec('فرص رعايتي','#mine',mineList(MO.map(o=>mineRow('opp',o,o.title,`${o.kind} · ${o.region}`)),'لم تنشر فرصة رعاية بعد','#new-opp'))}</div></div>`
+   +sec('جهات تبحث عن راعٍ','#opps',cards(seek,oppCard,empty('لا توجد طلبات رعاية الآن','')),'أكاديميات ومشاريع نشرت فرصة رعاية أو شراكة.')
    +sec('مواهب قد ترعاها','#talents',cards(tal,talCard,empty('لا توجد مواهب مطابقة','')),sp&&sp.length?'حسب الرياضات التي تهمك.':'')
    +sec('أكاديميات رياضية','#academies',cards(acs,acctCard,empty('لا توجد أكاديميات بعد','')));
  }else if(k==='project_owner'){
@@ -449,13 +465,13 @@ async function home(){
   body=`<div class="two" style="margin-top:6px"><div>${sec('مشاريعي','#mine',mineList(MP.map(p=>mineRow('project',p,p.title,`${p.stage} · ${p.collab}`)),'لم تضف مشروعاً بعد','#new-project'))}${sec('فرص الشراكة','#mine',mineList(MO.map(o=>mineRow('opp',o,o.title,o.kind)),'لم تنشر فرصة شراكة بعد','#new-opp'))}</div><div>${sec('طلبات التعاون الواردة','#inbox',incList('لا توجد طلبات جديدة'))}</div></div>`
    +sec('شركات ورعاة في المنصة','#companies',cards(cos,acctCard,empty('لا توجد شركات بعد','')));
  }else if(k==='investor'){
-  const [prj,opps,fv]=await Promise.all([take(pub('alphastar_projects').order('published_at',{ascending:false}),3,bySport),take(pub('alphastar_opps').order('published_at',{ascending:false}),3,bySport),sb.from('alphastar_favs').select('id')]);
+  const [prj,opps,fv]=await Promise.all([take(pub('alphastar_projects').order('published_at',{ascending:false}),3,bySport),oppsFor((await pub('alphastar_opps').order('published_at',{ascending:false})).data||[]).then(r=>r.filter(bySport).slice(0,3)),sb.from('alphastar_favs').select('id')]);
   head=['تابع المشاريع والفرص الرياضية، وتواصل مع أصحابها مباشرة بعد قبولهم.',`<a class="btn g" href="#projects">${IC.search} المشاريع</a><a class="btn o" href="#opps">${IC.search} الفرص</a>`];
   stats=stat('send','طلبات أرسلتها',O.length)+stat('clock','بانتظار الرد',O.filter(x=>x.status==='جديد').length,1)+stat('check','تواصل مقبول',acc,1)+stat('heart','المفضلة',(fv.data||[]).length);
   body=sec('مشاريع تبحث عن شريك','#projects',cards(prj,projCard,empty('لا توجد مشاريع مطابقة','')),sp&&sp.length?'حسب الرياضات التي تهمك.':'')
    +`<div class="two"><div>${sec('فرص رعاية وشراكة','#opps',`<div class="list">${opps.map(o=>`<div class="item"><span class="ico gd">${IC.hand}</span><div class="main"><h4><a href="#opp-${o.id}" style="color:inherit">${esc(o.title)}</a></h4><div class="meta"><span class="badge">${esc(o.kind)}</span><span>${esc(o.sport)} · ${esc(o.region)}</span></div></div></div>`).join('')||empty('لا توجد فرص','')}</div>`)}</div><div>${sec('طلباتي الأخيرة','#sent',sentList())}</div></div>`;
  }else{
-  const opps=await take(pub('alphastar_opps').eq('target','موهبة').order('published_at',{ascending:false}),3);
+  const opps=(await oppsFor((await pub('alphastar_opps').order('published_at',{ascending:false})).data||[])).slice(0,3);
   head=['ملفك الرياضي يظهر للرعاة والأكاديميات المعتمدة.',MT.length?`<a class="btn o" href="#talent-${MT[0].id}">${IC.user} ملفي الرياضي</a>`:`<a class="btn g" href="#new-talent">${IC.plus} أنشئ ملفك</a>`];
   stats=stat('mail','طلبات جديدة',newIn.length,1)+stat('check','تواصل مقبول',acc,1)+stat('send','طلبات أرسلتها',O.length)+stat('hand','رعايات للمواهب',opps.length);
   body=`<div class="two" style="margin-top:6px"><div>${sec('طلبات على ملفك','#inbox',incList('لا توجد طلبات جديدة'))}</div><div>${sec('ملفي','#mine',mineList(MT.map(t=>mineRow('talent',t,t.first_name,t.sport)),'لم تنشئ ملفك بعد','#new-talent'))}</div></div>`+sec('رعايات متاحة للمواهب','#opps',cards(opps,oppCard,empty('لا توجد رعايات الآن','')));
@@ -575,6 +591,12 @@ const NAV={
  guest:[['home','الرئيسية','home'],['talents','المواهب','user'],['academies','الأكاديميات','school'],['projects','الفرص والمشاريع','rocket'],['opps','الرعايات','hand'],['fans','الروابط الجماهيرية','users'],['about','عن ألفا ستار','star'],['login','الدخول','login']],
  new:[['home','نوع الحساب','user'],['opps','الرعايات','hand']],
  pending:[['home','حالة الحساب','clock'],['profile','ملفي','user'],['opps','الرعايات','hand']],
+ company:[['home','لوحتي','home'],['opps','تبحث عن راعٍ','hand'],['talents','المواهب','user'],['academies','الأكاديميات','school'],['projects','المشاريع','rocket'],['mine','فرصي','list'],['inbox','المتقدمون','mail'],['sent','طلباتي','send'],['favs','المفضلة','heart'],['profile','ملفي','user']],
+ academy:[['home','لوحتي','home'],['opps','الرعايات','hand'],['mine','محتواي','list'],['inbox','الوارد','mail'],['sent','طلباتي','send'],['fans','الروابط','users'],['favs','المفضلة','heart'],['profile','ملفي','user']],
+ guardian:[['home','لوحتي','home'],['mine','ملفات أبنائي','list'],['opps','رعايات المواهب','hand'],['inbox','الوارد','mail'],['academies','الأكاديميات','school'],['fans','الروابط','users'],['favs','المفضلة','heart'],['profile','ملفي','user']],
+ project_owner:[['home','لوحتي','home'],['mine','مشاريعي','list'],['companies','الرعاة','building'],['inbox','الوارد','mail'],['opps','الفرص','hand'],['sent','طلباتي','send'],['favs','المفضلة','heart'],['profile','ملفي','user']],
+ investor:[['home','لوحتي','home'],['projects','المشاريع','rocket'],['opps','الفرص','hand'],['sent','طلباتي','send'],['academies','الأكاديميات','school'],['favs','المفضلة','heart'],['profile','ملفي','user']],
+ talent:[['home','لوحتي','home'],['opps','رعايات المواهب','hand'],['inbox','الوارد','mail'],['sent','طلباتي','send'],['academies','الأكاديميات','school'],['favs','المفضلة','heart'],['profile','ملفي','user']],
  user:[['home','لوحتي','home'],['opps','الفرص','hand'],['fans','الروابط','users'],['mine','محتواي','list'],['inbox','الوارد','mail'],['sent','طلباتي','send'],['favs','المفضلة','heart'],['profile','ملفي','user']],
  admin:[['home','نظرة عامة','grid'],['review','المراجعة','clock'],['users','الحسابات','users'],['reports','البلاغات','flag']]
 };
@@ -601,6 +623,7 @@ async function route(){
   else if(m=h.match(/^acct-([\w-]+)$/))await acctPage(m[1]);
   else if(m=h.match(/^edit-(opp|project|talent)-(\d+)$/)){if(!S.acct)authPage('login');else await ({opp:oppForm,project:projForm,talent:talForm})[m[1]](+m[2])}
   else if(h.startsWith('search='))await searchAll(decodeURIComponent(h.slice(7)));
+  else if(R==='admin'&&ADMINP[h])await ADMINP[h]();
   else if(PUB[h])await PUB[h]();
   else if(['login','signup','forgot','reset'].includes(h))authPage(h);
   else if(R==='guest'){if(h==='home')await landing();else authPage('login')}

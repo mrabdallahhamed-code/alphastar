@@ -218,4 +218,4 @@ p,li{text-align:start}
 .fgrid.f4{grid-template-columns:1.4fr 1fr 1fr 1fr}
 @media(max-width:900px){.fgrid.f4{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.fgrid.f4{grid-template-columns:1fr}}
-.dash .cards{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}
+.cards{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}.cards:has(>:only-child)>*{max-width:640px}
